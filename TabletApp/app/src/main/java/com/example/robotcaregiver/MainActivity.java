@@ -1025,6 +1025,24 @@ public class MainActivity extends AppCompatActivity
     @Override public void onKitStatus(@NonNull String text) {
         addStatus(text, VIEW_TYPE_ROBOT);
         if (!text.startsWith(ERROR_PREFIX)) speakRobot(text);
+        if (text.startsWith(KIT_WIFI_JOINED)) showRestartKitDialog(text);
+    }
+
+    private static final String KIT_WIFI_JOINED = "Kit WiFi: connected to";
+    @Nullable private AlertDialog restartKitDialog;
+
+    private void showRestartKitDialog(@NonNull String status) {
+        if (isFinishing() || isDestroyed()) return;
+        if (restartKitDialog != null && restartKitDialog.isShowing()) restartKitDialog.dismiss();
+        String network = status.substring(KIT_WIFI_JOINED.length()).trim();
+        if (network.endsWith(".")) network = network.substring(0, network.length() - 1);
+        restartKitDialog = new AlertDialog.Builder(this)
+                .setTitle("Restart the kit")
+                .setMessage("The kit is now on " + network + ".\n\nTurn the kit off and back on "
+                        + "again to finish switching. Then open the app and tap Connect.")
+                .setPositiveButton("OK", null)
+                .setCancelable(false)
+                .show();
     }
 
     @Override public void onKitConnectionChanged(boolean connected, @NonNull String detail) {
